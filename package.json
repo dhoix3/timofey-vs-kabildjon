@@ -1,0 +1,30 @@
+{
+  "name": "timofey-vs-kabildjon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"tsx watch server/index.ts\" \"vite\"",
+    "dev:host": "concurrently \"tsx watch server/index.ts\" \"vite --host\"",
+    "build": "vite build",
+    "start": "npm run build && tsx server/index.ts",
+    "serve": "tsx server/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test server/physics.test.ts"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.15.3",
+    "@types/three": "^0.176.0",
+    "concurrently": "^9.1.2",
+    "socket.io-client": "^4.8.1",
+    "three": "^0.176.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

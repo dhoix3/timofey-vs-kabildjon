@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Тимофей vs Кабилджон</title>
+    <meta name="description" content="Браузерная 3D мультиплеерная игра: Тимофей ловит Кабилджона в школе." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- HUD -->
+      <div id="hud" class="hud hidden">
+        <div class="hud-top">
+          <div class="hud-card hud-role">
+            <span class="hud-label">Ты:</span>
+            <span id="hud-role" class="hud-value">—</span>
+          </div>
+          <div class="hud-card hud-timer-wrap">
+            <span class="hud-label">Время</span>
+            <span id="hud-timer" class="hud-timer">03:00</span>
+          </div>
+          <div class="hud-card hud-status">
+            <span id="hud-connection" class="conn-dot online" title="соединение"></span>
+            <span id="hud-phase" class="hud-value">—</span>
+          </div>
+        </div>
+        <div class="hud-players">
+          <div class="player-pill timofey">
+            <span class="dot"></span>
+            <span class="pill-role">Тимофей</span>
+            <span id="hud-timofey-name" class="pill-name">—</span>
+            <span id="hud-timofey-status" class="pill-status"></span>
+          </div>
+          <div class="player-pill kabiljon">
+            <span class="dot"></span>
+            <span class="pill-role">Кабилджон</span>
+            <span id="hud-kabiljon-name" class="pill-name">—</span>
+            <span id="hud-kabiljon-status" class="pill-status"></span>
+          </div>
+        </div>
+        <div id="hud-hint" class="hud-hint">
+          <span class="desktop-hint">WASD — ходить · Shift — бежать · Мышь — камера · Клик — захват мыши</span>
+          <span class="mobile-hint">Джойстик — ходить · RUN — бежать · Тяни справа — камера</span>
+        </div>
+      </div>
+
+      <!-- Main menu -->
+      <div id="menu" class="overlay">
+        <div class="panel menu-panel">
+          <div class="brand">
+            <div class="brand-badge">3D ONLINE</div>
+            <h1 class="brand-title">
+              <span class="title-timofey">Тимофей</span>
+              <span class="title-vs">vs</span>
+              <span class="title-kabiljon">Кабилджон</span>
+            </h1>
+            <p class="brand-sub">Школьная погоня. Один ловит, другой убегает.</p>
+          </div>
+
+          <div class="menu-form">
+            <label class="field">
+              <span>Твоё имя</span>
+              <input id="name-input" type="text" maxlength="16" placeholder="Например: Игрок" autocomplete="nickname" />
+            </label>
+
+            <div class="menu-actions">
+              <button id="btn-create" class="btn btn-primary">
+                <span class="btn-icon">＋</span>
+                Создать комнату
+              </button>
+            </div>
+
+            <div class="divider"><span>или войти по коду</span></div>
+
+            <div class="join-row">
+              <label class="field grow">
+                <span>Код комнаты</span>
+                <input id="room-code-input" type="text" maxlength="8" placeholder="ABCD23" autocomplete="off" spellcheck="false" />
+              </label>
+              <button id="btn-join" class="btn btn-secondary">Войти</button>
+            </div>
+
+            <p id="menu-error" class="error-msg" aria-live="polite"></p>
+          </div>
+
+          <div class="menu-footer">
+            <div class="roles-legend">
+              <div class="legend-item"><span class="swatch timofey"></span><b>Тимофей</b> — ловец с карандашом</div>
+              <div class="legend-item"><span class="swatch kabiljon"></span><b>Кабилджон</b> — убегает к выходу</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Waiting room -->
+      <div id="waiting" class="overlay hidden">
+        <div class="panel waiting-panel">
+          <div class="brand small">
+            <div class="brand-badge">КОМНАТА</div>
+            <h2>Ожидание игроков</h2>
+          </div>
+
+          <div class="room-code-box">
+            <span class="room-code-label">Код комнаты</span>
+            <div class="room-code-row">
+              <span id="waiting-room-code" class="room-code">------</span>
+              <button id="btn-copy-code" class="btn btn-ghost" title="Скопировать код">Код</button>
+              <button id="btn-copy-link" class="btn btn-ghost" title="Скопировать ссылку">Ссылка</button>
+            </div>
+            <p id="copy-feedback" class="copy-feedback" aria-live="polite"></p>
+          </div>
+
+          <div class="waiting-slots">
+            <div class="slot-card timofey">
+              <div class="slot-role">Тимофей <span class="slot-tag">ловец</span></div>
+              <div id="slot-timofey-name" class="slot-name">Ожидание...</div>
+              <div id="slot-timofey-status" class="slot-status">—</div>
+            </div>
+            <div class="slot-card kabiljon">
+              <div class="slot-role">Кабилджон <span class="slot-tag">беглец</span></div>
+              <div id="slot-kabiljon-name" class="slot-name">Ожидание...</div>
+              <div id="slot-kabiljon-status" class="slot-status">—</div>
+            </div>
+          </div>
+
+          <p id="waiting-message" class="waiting-message">Поделись кодом или ссылкой с другом.</p>
+          <div class="waiting-actions">
+            <button id="btn-start" class="btn btn-primary">Начать матч</button>
+            <button id="btn-back-menu" class="btn btn-ghost">Назад</button>
+          </div>
+          <p id="waiting-error" class="error-msg" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <!-- Game over -->
+      <div id="gameover" class="overlay hidden">
+        <div class="panel gameover-panel">
+          <div class="gameover-badge">МАТЧ ОКОНЧЕН</div>
+          <h2 id="winner-title" class="winner-title">Победитель</h2>
+          <p id="winner-reason" class="winner-reason"></p>
+          <div class="winner-card">
+            <div class="winner-label">Победил</div>
+            <div id="winner-name" class="winner-name">—</div>
+          </div>
+          <div class="gameover-actions">
+            <button id="btn-rematch" class="btn btn-primary btn-big">Реванш</button>
+            <button id="btn-gameover-menu" class="btn btn-ghost">В меню</button>
+          </div>
+          <p id="gameover-error" class="error-msg" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <!-- Touch controls -->
+      <div id="touch-controls" class="touch-controls hidden">
+        <div id="joystick-zone" class="joystick-zone">
+          <div id="joystick-base" class="joystick-base">
+            <div id="joystick-knob" class="joystick-knob"></div>
+          </div>
+        </div>
+        <div class="touch-right">
+          <div id="look-zone" class="look-zone">
+            <div class="look-hint">Камера</div>
+          </div>
+          <button id="btn-run" class="btn-run" type="button">RUN</button>
+        </div>
+      </div>
+
+      <!-- Pause / connection banner -->
+      <div id="banner" class="banner hidden" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
